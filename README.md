@@ -1,64 +1,320 @@
-📄 DocuMind AI — Hybrid RAG & Document Citation Engine
+# 📄 DocuMind AI — Hybrid RAG & Document Intelligence Engine
 
-An enterprise-style Hybrid Retrieval-Augmented Generation (RAG) application built with Python, FastAPI, Qdrant, FastEmbed, BM25, Groq API, and Streamlit. It enables users to upload multi-page PDF documents and get accurate, grounded answers with verifiable page-level citations ([Page X]).
-🌐 Live Demo: https://documind-ai-b2qvsxczboey5r3d4boy77.streamlit.app/
+**Ask questions. Retrieve relevant information. Get grounded answers with page-level citations.**
 
-✨ Key Features
+DocuMind AI is a document intelligence application powered by **Hybrid Retrieval-Augmented Generation (RAG)**. It combines semantic vector search and keyword-based retrieval to deliver relevant, context-aware answers from uploaded PDF documents.
 
-• Hybrid Search with Reciprocal Rank Fusion (RRF): Combines dense semantic search (Qdrant + BAAI/bge-small-en-v1.5) with lexical keyword search (BM25) to capture both conceptual meaning and exact terms/numbers.
-• Verifiable Page Citations: Every generated response cites exact source pages ([Page X]) alongside expandable context snippets and relevance scores.
-• Anti-Hallucination Grounding: Strict system prompting ensures answers are generated solely from retrieved document chunks.
-• Real-Time Query Telemetry: Tracks and displays end-to-end response latency (sec), retrieved chunk count, and active retrieval mode (hybrid, dense, bm25).
-• Dual Deployment Architecture: Runs standalone on Streamlit Community Cloud (with per-session isolated Qdrant vector indexes) and includes a FastAPI REST backend + Dockerfile for microservice deployment.
+Built using Python, FastAPI, Qdrant, FastEmbed, BM25, Groq LLM and Streamlit, the system focuses on accurate information retrieval, transparent source attribution and reducing LLM hallucinations through context-grounded generation.
 
-🏗️ System Architecture
+\<p align="center">   \<a href="[https://documind-ai-b2qvsxczboey5r3d4boy77.streamlit.app/](https://documind-ai-b2qvsxczboey5r3d4boy77.streamlit.app/)">     🚀 Live Demo   \</a>   \&nbsp; | \&nbsp;   \<a href="[https://github.com/Deepanshu-tech7/Documind-ai](https://github.com/Deepanshu-tech7/Documind-ai)">     💻 GitHub Repository   \</a> \</p>
 
-Show Code
-Download diagram SVG
+---
 
-How Data Flows:
+## ✨ Key Features
 
-1. Ingestion: Uploaded PDFs are parsed page-by-page, split into overlapping chunks, and indexed simultaneously into Qdrant (dense semantic vectors) and BM25 (sparse keyword tokens).
-2. Hybrid Retrieval: Incoming queries run parallel semantic and keyword searches, merged via Reciprocal Rank Fusion (RRF) to surface the most relevant chunks.
-3. Grounded Generation: Retrieved chunks and page metadata are passed to Groq (openai/gpt-oss-20b) under strict grounding constraints to produce fast, verifiable [Page X] citations.
+- **Hybrid Retrieval System:** Combines dense semantic search using Qdrant with sparse keyword retrieval using BM25.
+- **Reciprocal Rank Fusion (RRF):** Merges multiple retrieval rankings to improve relevant document retrieval.
+- **Page-Level Citations:** Generates answers with verifiable PDF page references such as `[Page 3]`.
+- **Context-Grounded Generation:** Uses retrieved document chunks as context and instructs the LLM not to answer beyond the provided information.
+- **Multiple Retrieval Modes:** Supports Hybrid, Dense and BM25 retrieval.
+- **Customizable Retrieval:** Configure the number of document chunks retrieved using Top-K.
+- **Query Telemetry:** Displays response latency, retrieved chunk count and active retrieval mode.
+- **REST API Backend:** Exposes document ingestion, querying and health-check endpoints through FastAPI.
+- **Interactive UI:** Upload PDFs and interact with documents through a Streamlit chat interface.
+- **Session-Isolated Indexing:** Provides separate in-memory document indexes for Streamlit sessions.
+- **Docker Support:** Includes a Dockerfile for containerized deployment.
 
-🛠️ Tech Stack
+---
 
-• Language: Python 3.10+
-• LLM Inference: Groq API (openai/gpt-oss-20b)
-• Embeddings & Vector DB: FastEmbed (BAAI/bge-small-en-v1.5), Qdrant (In-Memory)
-• Keyword Search: Rank-BM25
-• Backend & Frontend: FastAPI, Uvicorn, Pydantic, Streamlit
-• Containerization: Docker
+## 🏗️ System Architecture
 
-📊 Benchmark Evaluation
+```mermaid
+flowchart TD
+    A[PDF Upload] --> B[PDF Text Extraction]
+    B --> C[Text Chunking]
+    C --> D[Overlapping Chunks]
+    D --> E[FastEmbed]
+    D --> F[BM25 Tokenization]
+    E --> G[Qdrant Vector Database]
+    F --> H[BM25 Index]
 
-Evaluated using eval.py (top_k = 3, openai/gpt-oss-20b):
+    I[User Question] --> J[Query Processing]
+    J --> K[Dense Semantic Search]
+    J --> L[BM25 Keyword Search]
 
-Retrieval Mode	Hit-Rate Accuracy	Average Query Latency
-Hybrid (Vector + BM25)
-	100% (10/10 Benchmark Smoke Test)	~0.44s
+    G --> K
+    H --> L
 
-📊 Benchmark EvaluationExport to Sheets
-(Run python eval.py --pdf your_doc.pdf --testset qa.json to benchmark custom multi-page PDFs.)
+    K --> M[Reciprocal Rank Fusion]
+    L --> M
 
-🚀 Local Setup & Run
+    M --> N[Top-K Relevant Chunks]
+    N --> O[Groq LLM]
+    O --> P[Grounded Answer]
+    P --> Q[Page-Level Citations]
+```
 
-1. Clone the repository:bash
+### How It Works
+
+**1. Document Ingestion**
+
+- Upload a PDF document.
+- Extract text page by page using PyPDF.
+- Divide extracted text into overlapping chunks.
+- Generate embeddings using FastEmbed.
+- Store vector representations in Qdrant.
+- Build a BM25 index for keyword-based retrieval.
+
+**2. Hybrid Retrieval**
+
+When a user submits a question:
+
+- Dense retrieval finds semantically similar document chunks.
+- BM25 retrieves chunks based on keyword relevance.
+- Reciprocal Rank Fusion combines both rankings.
+- The system selects the most relevant Top-K chunks.
+
+**3. Grounded Answer Generation**
+
+- Retrieved chunks and their page metadata are passed to the Groq LLM.
+- The LLM generates answers using the supplied context.
+- Responses include page-level citations.
+- If the retrieved context does not contain the answer, the model is instructed to say so.
+
+---
+
+## 🛠️ Technology Stack
+
+| Category             | Technologies           |
+| -------------------- | ---------------------- |
+| Programming Language | Python                 |
+| LLM Inference        | Groq API               |
+| LLM Model            | openai/gpt-oss-20b     |
+| Embedding Model      | BAAI/bge-small-en-v1.5 |
+| Vector Database      | Qdrant                 |
+| Keyword Retrieval    | BM25                   |
+| Ranking Algorithm    | Reciprocal Rank Fusion |
+| PDF Processing       | PyPDF                  |
+| Backend              | FastAPI                |
+| Frontend             | Streamlit              |
+| Data Validation      | Pydantic               |
+| API Server           | Uvicorn                |
+| Containerization     | Docker                 |
+
+---
+
+## 📊 Retrieval Evaluation
+
+DocuMind AI includes a custom evaluation script (`eval.py`) to measure retrieval performance and query latency.
+
+### Initial Benchmark Results
+
+| Metric                | Result                |
+| --------------------- | --------------------- |
+| Retrieval Strategy    | Hybrid (Dense + BM25) |
+| Top-K                 | 3                     |
+| Retrieval Hit Rate    | 100%                  |
+| Successful Queries    | 10/10                 |
+| Average Query Latency | \~0.44 seconds        |
+
+**Benchmark Note:** These results represent an initial 10-question synthetic benchmark smoke test. They should not be interpreted as production-level accuracy guarantees.
+
+### Run Your Own Evaluation
+
+```bash
+python eval.py
+```
+
+Evaluate using a custom PDF and JSON test set:
+
+```bash
+python eval.py --pdf your_doc.pdf --testset qa.json
+```
+
+Example `qa.json`:
+
+```json
+[
+  {
+    "question": "What is the company leave policy?",
+    "expected_page": 3
+  },
+  {
+    "question": "What is the minimum password length?",
+    "expected_page": 5
+  }
+]
+```
+
+For retrieval-only evaluation:
+
+```bash
+python eval.py --pdf your_doc.pdf --testset qa.json --retrieval-only
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python 3.10+
+- Groq API Key
+- Git
+
+### 1. Clone the Repository
+
+```bash
 git clone https://github.com/Deepanshu-tech7/Documind-ai.git
+
 cd Documind-ai
-Use code with caution.
-2. Install dependencies:bash
+```
+
+### 2. Install Dependencies
+
+```bash
 pip install -r requirements.txt
-Use code with caution.
-3. Set up environment variables:
-Create a .env file in the root directory:env
-GROQ_API_KEY=your_groq_api_key_here
-Use code with caution.
-4. Run the Streamlit App:bash
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b
+EMBED_MODEL=BAAI/bge-small-en-v1.5
+```
+
+### 4. Run the Streamlit Application
+
+```bash
 streamlit run ui.py
-Use code with caution.
-5. Run FastAPI Backend (Optional REST API Mode):bash
-uvicorn app.main:app --port 8000
-Use code with caution.
-Open http://localhost:8000/docs for interactive Swagger API documentation.
+```
+
+Open the application in your browser:
+
+```text
+http://localhost:8501
+```
+
+### 5. Run the FastAPI Backend
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+Access interactive API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+---
+
+## 🔌 REST API Endpoints
+
+| Method | Endpoint  | Description                              |
+| ------ | --------- | ---------------------------------------- |
+| GET    | `/health` | Check backend health                     |
+| POST   | `/ingest` | Upload and index a PDF                   |
+| POST   | `/query`  | Ask questions about the indexed document |
+
+### Example Query Request
+
+```json
+{
+  "question": "What is the document about?",
+  "retrieval_mode": "hybrid",
+  "top_k": 4
+}
+```
+
+Supported retrieval modes:
+
+- `hybrid`
+- `dense`
+- `bm25`
+
+---
+
+## 🐳 Docker Deployment
+
+Build the Docker image:
+
+```bash
+docker build -t documind-ai .
+```
+
+Run the container:
+
+```bash
+docker run -p 8000:8000 -p 8501:8501 \
+  -e GROQ_API_KEY=your_groq_api_key \
+  documind-ai
+```
+
+Access:
+
+- Streamlit: `http://localhost:8501`
+- FastAPI: `http://localhost:8000/docs`
+
+---
+
+## 📁 Project Structure
+
+```text
+Documind-ai/
+│
+├── app/
+│   ├── main.py          # FastAPI application
+│   ├── rag_engine.py    # Core RAG and retrieval logic
+│   └── schemas.py       # Pydantic request/response models
+│
+├── ui.py                # Streamlit interface
+├── eval.py              # Retrieval evaluation
+├── requirements.txt     # Project dependencies
+├── Dockerfile           # Docker configuration
+├── .gitignore
+└── README.md
+```
+
+---
+
+## ⚙️ Current Limitations
+
+- Supports text-extractable PDF documents; scanned PDFs require OCR preprocessing.
+- Maximum PDF upload size is 20 MB.
+- Uses an in-memory Qdrant index, so indexed documents are not persistent across application restarts.
+- The current RAG engine works with one indexed document per engine instance.
+- Answer quality depends on document extraction, retrieval relevance and LLM generation.
+
+---
+
+## 🔮 Future Improvements
+
+- [ ] OCR support for scanned PDF documents.
+- [ ] Persistent vector storage.
+- [ ] Multi-document knowledge bases.
+- [ ] Advanced reranking models.
+- [ ] Conversation memory and contextual follow-up questions.
+- [ ] Authentication and user management.
+- [ ] Expanded evaluation using Recall\@K, Precision\@K and MRR.
+- [ ] Production monitoring and observability.
+
+---
+
+## 👨‍💻 Author
+
+**Deepanshu Garkoti**
+
+B.Tech — Artificial Intelligence & Machine Learning
+
+- GitHub: [@Deepanshu-tech7](https://github.com/Deepanshu-tech7)
+- LinkedIn: [Deepanshu Garkoti](https://www.linkedin.com/in/deepanshugarkoti/)
+
+---
+
+\<p align="center">
+&#x20; \<b>DocuMind AI — Making Document Intelligence More Reliable, Transparent and Accessible.\</b>
+\</p>

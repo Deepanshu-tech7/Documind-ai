@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+pypdf
+langchain-text-splitters
+qdrant-client
+fastembed
+rank-bm25
+groq
+pydantic
+python-dotenv
+streamlit
+requests

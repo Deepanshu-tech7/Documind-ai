@@ -6,7 +6,8 @@ DocuMind AI is a document intelligence application powered by **Hybrid Retrieval
 
 Built using Python, FastAPI, Qdrant, FastEmbed, BM25, Groq LLM and Streamlit, the system focuses on accurate information retrieval, transparent source attribution and reducing LLM hallucinations through context-grounded generation.
 
-\<p align="center">   \<a href="[https://documind-ai-b2qvsxczboey5r3d4boy77.streamlit.app/](https://documind-ai-b2qvsxczboey5r3d4boy77.streamlit.app/)">     🚀 Live Demo   \</a>   \&nbsp; | \&nbsp;   \<a href="[https://github.com/Deepanshu-tech7/Documind-ai](https://github.com/Deepanshu-tech7/Documind-ai)">     💻 GitHub Repository   \</a> \</p>
+🚀 Live Demo "[https://documind-ai-b2qvsxczboey5r3d4boy77.streamlit.app/](https://documind-ai-b2qvsxczboey5r3d4boy77.streamlit.app/)"> 
+💻 GitHub Repository   "[https://github.com/Deepanshu-tech7/Documind-ai](https://github.com/Deepanshu-tech7/Documind-ai)">
 
 ---
 
@@ -284,7 +285,7 @@ Documind-ai/
 ## ⚙️ Current Limitations
 
 - Supports text-extractable PDF documents; scanned PDFs require OCR preprocessing.
-- Maximum PDF upload size is 20 MB.
+- Maximum PDF upload size is 200 MB.
 - Uses an in-memory Qdrant index, so indexed documents are not persistent across application restarts.
 - The current RAG engine works with one indexed document per engine instance.
 - Answer quality depends on document extraction, retrieval relevance and LLM generation.
@@ -313,8 +314,4 @@ B.Tech — Artificial Intelligence & Machine Learning
 - GitHub: [@Deepanshu-tech7](https://github.com/Deepanshu-tech7)
 - LinkedIn: [Deepanshu Garkoti](https://www.linkedin.com/in/deepanshugarkoti/)
 
----
 
-\<p align="center">
-&#x20; \<b>DocuMind AI — Making Document Intelligence More Reliable, Transparent and Accessible.\</b>
-\</p>
